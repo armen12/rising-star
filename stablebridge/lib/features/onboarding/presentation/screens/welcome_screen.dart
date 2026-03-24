@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../app/router.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -21,21 +24,20 @@ class WelcomeScreen extends StatelessWidget {
               Text(
                 'Your digital dollar wallet',
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface.withAlpha(153),
+                      color: Theme.of(context)
+                          .colorScheme
+                          .onSurface
+                          .withAlpha(153),
                     ),
               ),
               const Spacer(),
               ElevatedButton(
-                onPressed: () {
-                  // TODO: Navigate to create wallet
-                },
+                onPressed: () => context.go(AppRoutes.createWallet),
                 child: const Text('Create Wallet'),
               ),
               const SizedBox(height: 12),
               OutlinedButton(
-                onPressed: () {
-                  // TODO: Navigate to import wallet
-                },
+                onPressed: () => context.go(AppRoutes.importWallet),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(double.infinity, 52),
                   shape: RoundedRectangleBorder(

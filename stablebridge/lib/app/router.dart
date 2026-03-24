@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../features/contacts/view/contacts_screen.dart';
-import '../features/home/view/home_screen.dart';
-import '../features/onboarding/view/backup_seed_screen.dart';
-import '../features/onboarding/view/create_wallet_screen.dart';
-import '../features/onboarding/view/import_wallet_screen.dart';
-import '../features/onboarding/view/welcome_screen.dart';
-import '../features/receive/view/receive_screen.dart';
-import '../features/send/view/send_confirm_screen.dart';
-import '../features/send/view/send_screen.dart';
-import '../features/settings/view/settings_screen.dart';
-import '../features/topup/view/topup_screen.dart';
-import '../features/transaction_detail/view/transaction_detail_screen.dart';
+import '../features/contacts/presentation/screens/contacts_screen.dart';
+import '../features/onboarding/presentation/screens/backup_seed_screen.dart';
+import '../features/onboarding/presentation/screens/create_wallet_screen.dart';
+import '../features/onboarding/presentation/screens/import_wallet_screen.dart';
+import '../features/onboarding/presentation/screens/welcome_screen.dart';
+import '../features/topup/presentation/screens/topup_screen.dart';
+import '../features/transfer/presentation/screens/receive_screen.dart';
+import '../features/transfer/presentation/screens/send_confirm_screen.dart';
+import '../features/transfer/presentation/screens/send_screen.dart';
+import '../features/transfer/presentation/screens/transaction_detail_screen.dart';
+import '../features/wallet/presentation/screens/home_screen.dart';
+import '../features/wallet/presentation/screens/settings_screen.dart';
 
 abstract final class AppRoutes {
   static const welcome = '/';

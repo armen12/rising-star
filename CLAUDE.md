@@ -260,103 +260,190 @@ com.stablebridge/
 
 ---
 
-## Архитектура: Flutter (Feature-based)
+## Архитектура: Flutter (Clean Architecture, Feature-first)
+
+### 5 фич = 5 бизнес-доменов
+
+| Фича | Домен | Экраны |
+|---|---|---|
+| **wallet** | Мой кошелёк (баланс, адрес, настройки) | HomeScreen, SettingsScreen |
+| **onboarding** | Вход в приложение (создать/импортировать) | WelcomeScreen, CreateWalletScreen, BackupSeedScreen, ImportWalletScreen |
+| **transfer** | Движение денег (отправить, получить, история) | SendScreen, SendConfirmScreen, ReceiveScreen, TransactionDetailScreen |
+| **contacts** | @alias система (поиск, регистрация) | ContactsScreen |
+| **topup** | Пополнение (on-ramp Stripe/MoonPay) | TopUpScreen |
+
+### Зависимости между фичами
+```
+onboarding → wallet      (создал кошелёк → переход на Home)
+transfer   → contacts    (отправка → выбор контакта)
+transfer   → wallet      (обновляет баланс после отправки)
+topup      → wallet      (обновляет баланс после пополнения)
+```
+Shared entity Wallet/WalletAddress живёт в wallet/domain — другие фичи импортируют.
+
+### Структура
 
 ```
 lib/
 ├── app/
-│   ├── app.dart                   # MaterialApp, router, theme
-│   ├── router.dart                # go_router config
-│   └── theme.dart                 # Colors, typography
+│   ├── app.dart                        # MaterialApp, router, theme
+│   ├── router.dart                     # go_router config
+│   └── theme.dart                      # Colors, typography
 │
 ├── core/
-│   ├── async_value.dart           # sealed class: Loading | Data<T> | Error
-│   ├── constants.dart             # Contract addresses, RPC URLs
 │   ├── di/
-│   │   └── injection.dart         # GetIt setup
-│   └── platform/
-│       ├── key_storage.dart       # Abstract interface
-│       ├── key_storage_ios.dart   # Keychain implementation
-│       └── key_storage_android.dart # Keystore implementation
+│   │   └── injection.dart              # GetIt setup
+│   ├── constants.dart                  # Contract addresses, chain ID, RPC URLs
+│   ├── async_value.dart                # sealed class: Loading | Data<T> | Error
+│   ├── platform/
+│   │   ├── key_storage.dart            # Abstract interface
+│   │   ├── key_storage_ios.dart        # Keychain implementation
+│   │   └── key_storage_android.dart    # Keystore implementation
+│   └── widgets/                        # Shared UI: SBButton, SBCard, SBAmountDisplay
 │
 ├── features/
+│   │
+│   ├── wallet/
+│   │   ├── domain/
+│   │   │   ├── entities/
+│   │   │   │   ├── wallet.dart              # Wallet entity (id, address, createdAt)
+│   │   │   │   └── wallet_address.dart      # Value object (validates 0x + 40 hex)
+│   │   │   ├── usecases/
+│   │   │   │   └── get_balance.dart         # GetBalance use case
+│   │   │   └── repositories/
+│   │   │       └── wallet_repository.dart   # Abstract interface
+│   │   ├── data/
+│   │   │   ├── repositories/
+│   │   │   │   └── wallet_repository_impl.dart
+│   │   │   ├── datasources/
+│   │   │   │   └── alchemy_rpc_datasource.dart   # balanceOf, gas price
+│   │   │   └── models/
+│   │   │       └── wallet_dto.dart
+│   │   └── presentation/
+│   │       ├── cubits/
+│   │       │   ├── wallet_cubit.dart        # Balance state, refresh
+│   │       │   └── wallet_state.dart
+│   │       └── screens/
+│   │           ├── home_screen.dart          # Balance + recent tx + nav
+│   │           └── settings_screen.dart      # Backup seed, premium, about
+│   │
 │   ├── onboarding/
-│   │   ├── view/
-│   │   │   ├── welcome_screen.dart
-│   │   │   ├── create_wallet_screen.dart
-│   │   │   ├── backup_seed_screen.dart
-│   │   │   └── import_wallet_screen.dart
-│   │   ├── cubit/
-│   │   │   ├── onboarding_cubit.dart
-│   │   │   └── onboarding_state.dart
-│   │   └── repository/
-│   │       └── wallet_creation_repository.dart
+│   │   ├── domain/
+│   │   │   ├── entities/
+│   │   │   │   └── mnemonic.dart            # Mnemonic value object (12 words)
+│   │   │   ├── usecases/
+│   │   │   │   ├── generate_mnemonic.dart
+│   │   │   │   ├── validate_mnemonic.dart
+│   │   │   │   └── restore_wallet.dart
+│   │   │   └── repositories/
+│   │   │       └── onboarding_repository.dart
+│   │   ├── data/
+│   │   │   └── repositories/
+│   │   │       └── onboarding_repository_impl.dart  # bip39, bip32, secure storage
+│   │   └── presentation/
+│   │       ├── cubits/
+│   │       │   ├── onboarding_cubit.dart
+│   │       │   └── onboarding_state.dart
+│   │       └── screens/
+│   │           ├── welcome_screen.dart       # "Create" / "I have seed phrase"
+│   │           ├── create_wallet_screen.dart  # Generating...
+│   │           ├── backup_seed_screen.dart    # Show 12 words + verify 3
+│   │           └── import_wallet_screen.dart  # Enter 12 words
 │   │
-│   ├── home/
-│   │   ├── view/
-│   │   │   └── home_screen.dart   # Balance + recent transactions
-│   │   ├── cubit/
-│   │   │   ├── home_cubit.dart
-│   │   │   └── home_state.dart
-│   │   └── repository/
-│   │       └── balance_repository.dart
-│   │
-│   ├── send/
-│   │   ├── view/
-│   │   │   ├── send_screen.dart         # Choose contact + amount
-│   │   │   └── send_confirm_screen.dart # Review + confirm
-│   │   ├── cubit/
-│   │   │   ├── send_cubit.dart
-│   │   │   └── send_state.dart
-│   │   └── repository/
-│   │       └── transfer_repository.dart
-│   │
-│   ├── receive/
-│   │   ├── view/
-│   │   │   └── receive_screen.dart  # QR code + @alias + share
-│   │   └── cubit/
-│   │       └── receive_cubit.dart
-│   │
-│   ├── topup/
-│   │   ├── view/
-│   │   │   └── topup_screen.dart    # Stripe/MoonPay widget
-│   │   └── cubit/
-│   │       └── topup_cubit.dart
+│   ├── transfer/
+│   │   ├── domain/
+│   │   │   ├── entities/
+│   │   │   │   ├── transfer.dart            # Transfer entity
+│   │   │   │   └── transfer_status.dart     # Enum: pending, confirmed, failed
+│   │   │   ├── usecases/
+│   │   │   │   ├── send_usdc.dart           # Build + sign + send tx
+│   │   │   │   └── get_transaction_history.dart
+│   │   │   └── repositories/
+│   │   │       └── transfer_repository.dart
+│   │   ├── data/
+│   │   │   ├── repositories/
+│   │   │   │   └── transfer_repository_impl.dart
+│   │   │   └── datasources/
+│   │   │       └── polygon_datasource.dart  # web3dart: sign tx, send raw tx
+│   │   └── presentation/
+│   │       ├── cubits/
+│   │       │   ├── send_cubit.dart
+│   │       │   ├── send_state.dart
+│   │       │   ├── history_cubit.dart
+│   │       │   └── history_state.dart
+│   │       └── screens/
+│   │           ├── send_screen.dart          # Select contact + amount
+│   │           ├── send_confirm_screen.dart  # Review + gas fee + confirm
+│   │           ├── receive_screen.dart       # QR + @alias + share
+│   │           └── transaction_detail_screen.dart  # Amount, who, when, tx hash
 │   │
 │   ├── contacts/
-│   │   ├── view/
-│   │   │   └── contacts_screen.dart # Search by @alias / phone
-│   │   ├── cubit/
-│   │   │   └── contacts_cubit.dart
-│   │   └── model/
-│   │       └── contact.dart
+│   │   ├── domain/
+│   │   │   ├── entities/
+│   │   │   │   └── contact.dart             # alias, address, name
+│   │   │   ├── usecases/
+│   │   │   │   ├── resolve_alias.dart
+│   │   │   │   ├── search_contacts.dart
+│   │   │   │   └── register_alias.dart
+│   │   │   └── repositories/
+│   │   │       └── contacts_repository.dart
+│   │   ├── data/
+│   │   │   └── repositories/
+│   │   │       └── contacts_repository_impl.dart  # Dio → backend API
+│   │   └── presentation/
+│   │       ├── cubits/
+│   │       │   ├── contacts_cubit.dart
+│   │       │   └── contacts_state.dart
+│   │       └── screens/
+│   │           └── contacts_screen.dart     # Search bar + results list
 │   │
-│   ├── transaction_detail/
-│   │   └── view/
-│   │       └── transaction_detail_screen.dart
-│   │
-│   └── settings/
-│       ├── view/
-│       │   └── settings_screen.dart  # Backup, premium, about
-│       └── cubit/
-│           └── settings_cubit.dart
-│
-└── shared/
-    ├── widgets/                    # Reusable UI components
-    │   ├── sb_button.dart
-    │   ├── sb_card.dart
-    │   └── sb_amount_display.dart
-    └── models/
-        └── transaction.dart
+│   └── topup/
+│       ├── domain/
+│       │   ├── usecases/
+│       │   │   └── create_onramp_session.dart
+│       │   └── repositories/
+│       │       └── topup_repository.dart
+│       ├── data/
+│       │   └── repositories/
+│       │       └── topup_repository_impl.dart  # Stripe/MoonPay API
+│       └── presentation/
+│           ├── cubits/
+│           │   ├── topup_cubit.dart
+│           │   └── topup_state.dart
+│           └── screens/
+│               └── topup_screen.dart        # WebView with Stripe widget
 ```
 
-### Правила для Flutter:
-- Cubit states: sealed class с AsyncValue<T>
-- Бизнес-логика НИКОГДА в виджетах — только в Cubit/Repository
-- Один Cubit на feature (не на экран)
-- Repository pattern для data access
-- Platform Channels через отдельный `core/platform/` модуль
-- GetIt для DI, регистрация в `injection.dart`
+### Правила Clean Architecture (Flutter):
+
+**Domain layer** (entities, usecases, repositories interface):
+- НИКАКИХ Flutter/Dart зависимостей кроме dart:core
+- НИКАКИХ импортов из data/ или presentation/
+- Entities — immutable (freezed)
+- Use cases — один public method: call() или execute()
+- Repository — абстрактный класс/interface, implementation в data/
+
+**Data layer** (repositories impl, datasources, models):
+- Реализует абстрактные repositories из domain
+- Dio, web3dart, flutter_secure_storage — ТОЛЬКО здесь
+- DTO/Models — отдельные от domain entities, маппинг через extension/mapper
+- DataSources — один источник данных на класс (API, blockchain, local storage)
+
+**Presentation layer** (cubits, screens, widgets):
+- Cubits вызывают use cases, НЕ repositories напрямую
+- Cubits НЕ импортируют data layer — только domain
+- Screens — stateless где возможно, BlocBuilder/BlocListener для реактивности
+- Бизнес-логика НИКОГДА в виджетах
+
+**Зависимости строго в одну сторону:**
+```
+presentation → domain ← data
+     ↓            ↑        ↓
+  cubits      usecases   datasources
+  screens     entities   repositories impl
+  widgets     repo iface  models/DTOs
+```
+Presentation знает domain. Data знает domain. Presentation НЕ знает data. Domain НЕ знает никого.
 
 ---
 
