@@ -1,0 +1,41 @@
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+*.env.local
+
+# Backend
+backend/build/
+backend/.gradle/
+backend/*.class
+backend/*.jar
+backend/*.war
+backend/out/
+backend/bin/
+
+# Flutter
+stablebridge/.dart_tool/
+stablebridge/.packages
+stablebridge/build/
+stablebridge/.flutter-plugins
+stablebridge/.flutter-plugins-dependencies
+stablebridge/pubspec.lock
+
+# Generated files
+*.g.dart
+*.freezed.dart
+*.config.dart
+
+# Secrets
+**/firebase-credentials.json
+**/google-services.json
+**/GoogleService-Info.plist
