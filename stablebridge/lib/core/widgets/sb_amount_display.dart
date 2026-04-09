@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 class SBAmountDisplay extends StatelessWidget {
   const SBAmountDisplay({
-    super.key,
     required this.amount,
+    super.key,
     this.fontSize = 40,
-    this.currencySymbol = '\$',
+    this.currencySymbol = r'$',
   });
 
   final String amount;

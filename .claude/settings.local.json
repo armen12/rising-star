@@ -12,7 +12,11 @@
       "Bash(flutter analyze:*)",
       "Bash(flutter test:*)",
       "Bash(./gradlew compileJava)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(rm -rf features shared)",
+      "Bash(mkdir -p features/wallet/domain/entities features/wallet/domain/usecases features/wallet/domain/repositories features/wallet/data/repositories features/wallet/data/datasources features/wallet/data/models features/wallet/presentation/cubits features/wallet/presentation/screens features/onboarding/domain/entities features/onboarding/domain/usecases features/onboarding/domain/repositories features/onboarding/data/repositories features/onboarding/presentation/cubits features/onboarding/presentation/screens features/transfer/domain/entities features/transfer/domain/usecases features/transfer/domain/repositories features/transfer/data/repositories features/transfer/data/datasources features/transfer/presentation/cubits features/transfer/presentation/screens features/contacts/domain/entities features/contacts/domain/usecases features/contacts/domain/repositories features/contacts/data/repositories features/contacts/presentation/cubits features/contacts/presentation/screens features/topup/domain/usecases features/topup/domain/repositories features/topup/data/repositories features/topup/presentation/cubits features/topup/presentation/screens core/widgets)",
+      "Bash(./gradlew test:*)"
     ]
   }
 }

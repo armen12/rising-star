@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class TransactionDetailScreen extends StatelessWidget {
-  const TransactionDetailScreen({super.key, required this.txHash});
+  const TransactionDetailScreen({required this.txHash, super.key});
 
   final String txHash;
 

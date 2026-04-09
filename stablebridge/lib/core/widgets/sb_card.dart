@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 class SBCard extends StatelessWidget {
   const SBCard({
-    super.key,
     required this.child,
+    super.key,
     this.padding,
   });
 

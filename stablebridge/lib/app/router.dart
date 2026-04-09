@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../features/contacts/presentation/screens/contacts_screen.dart';
-import '../features/onboarding/presentation/screens/backup_seed_screen.dart';
-import '../features/onboarding/presentation/screens/create_wallet_screen.dart';
-import '../features/onboarding/presentation/screens/import_wallet_screen.dart';
-import '../features/onboarding/presentation/screens/welcome_screen.dart';
-import '../features/topup/presentation/screens/topup_screen.dart';
-import '../features/transfer/presentation/screens/receive_screen.dart';
-import '../features/transfer/presentation/screens/send_confirm_screen.dart';
-import '../features/transfer/presentation/screens/send_screen.dart';
-import '../features/transfer/presentation/screens/transaction_detail_screen.dart';
-import '../features/wallet/presentation/screens/home_screen.dart';
-import '../features/wallet/presentation/screens/settings_screen.dart';
+import 'package:stablebridge/features/contacts/presentation/screens/contacts_screen.dart';
+import 'package:stablebridge/features/onboarding/presentation/screens/backup_seed_screen.dart';
+import 'package:stablebridge/features/onboarding/presentation/screens/create_wallet_screen.dart';
+import 'package:stablebridge/features/onboarding/presentation/screens/import_wallet_screen.dart';
+import 'package:stablebridge/features/onboarding/presentation/screens/welcome_screen.dart';
+import 'package:stablebridge/features/topup/presentation/screens/topup_screen.dart';
+import 'package:stablebridge/features/transfer/presentation/screens/receive_screen.dart';
+import 'package:stablebridge/features/transfer/presentation/screens/send_confirm_screen.dart';
+import 'package:stablebridge/features/transfer/presentation/screens/send_screen.dart';
+import 'package:stablebridge/features/transfer/presentation/screens/transaction_detail_screen.dart';
+import 'package:stablebridge/features/wallet/presentation/screens/home_screen.dart';
+import 'package:stablebridge/features/wallet/presentation/screens/settings_screen.dart';
 
 abstract final class AppRoutes {
   static const welcome = '/';

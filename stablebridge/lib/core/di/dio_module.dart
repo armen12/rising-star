@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 
-import '../constants.dart';
+import 'package:stablebridge/core/constants.dart';
 
 @module
 abstract class DioModule {

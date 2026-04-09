@@ -25,7 +25,7 @@ void main() {
     });
 
     test('pattern matching works', () {
-      const AsyncValue<String> value = AsyncValue.data('hello');
+      const value = AsyncValue.data('hello');
 
       final result = switch (value) {
         AsyncLoading() => 'loading',

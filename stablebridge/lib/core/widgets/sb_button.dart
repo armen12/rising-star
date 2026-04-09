@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 class SBButton extends StatelessWidget {
   const SBButton({
-    super.key,
     required this.label,
     required this.onPressed,
+    super.key,
     this.isLoading = false,
   });
 

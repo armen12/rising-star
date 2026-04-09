@@ -23,7 +23,7 @@ abstract final class SBTheme {
         secondary: SBColors.accent,
         surface: SBColors.surface,
         error: SBColors.error,
-        brightness: Brightness.light,
+
       ),
       scaffoldBackgroundColor: SBColors.background,
       textTheme: textTheme.copyWith(
